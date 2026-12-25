@@ -14,3 +14,11 @@ Scope: **authorized local `elysian-realm` sandboxes only** (`elysian-redteam`, `
 - **Information-leak scrubbing:** `kptr_restrict` on `/proc/kallsyms`, `dmesg`/syslog, and `/proc/<pid>/maps`, plus speculation-control status checks.
 - **Container escape & archive safety:** `am-i-isolated` escape self-checks and `cve-tarmageddon` traversal/link/PAX-desync regression vectors.
 - **Performance fast-path audit:** Exercise newly added hot paths, pool/cache caps, overflow guards, concurrent init latches, and in-place buffer reuse paths required by the **Security-Invariant Preservation Gate for Performance Work** (`elysia-perf-profiling/SKILL.md`, Section 3).
+
+## Wave Cadence (Tri-Pillar Rule)
+
+Under the mandatory **Tri-Pillar Wave Composition Rule** (`elysian-swarm-driver/SKILL.md`, Section 5), every wave schedules a **dedicated purple-team audit track** alongside its feature/backlog and independent performance tracks:
+
+- Scope audits to safe, non-destructive verification inside authorized local sandboxes (`elysian-redteam`, `elysian-firecracker`, `elysian-qemu-debug`, `elysian-isolation-audit`).
+- Cover both core security surfaces and fast paths introduced during the wave (negative inputs, boundary values, concurrency races, and pool/cache caps).
+- Pair every fix with 4-tool non-regression proofs (Verus, Loom DPOR, Kani with zero `kani::assume`, and Miri Tree Borrows with leak detection enabled) and keep file scopes disjoint from sibling wave tracks.
