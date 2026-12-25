@@ -22,3 +22,9 @@ Under the mandatory **Quad-Pillar Wave Composition Rule** (`elysian-swarm-driver
 - Scope audits to safe, non-destructive verification inside authorized local sandboxes (`elysian-redteam`, `elysian-firecracker`, `elysian-qemu-debug`, `elysian-isolation-audit`).
 - Cover both core security surfaces and fast paths introduced during the wave (negative inputs, boundary values, concurrency races, and pool/cache caps).
 - Pair every fix with 4-tool non-regression proofs (Verus, Loom DPOR, Kani with zero `kani::assume`, and Miri Tree Borrows with leak detection enabled) and keep file scopes disjoint from sibling wave tracks.
+
+## Faulty & Malicious Hardware Threat Model & Safety-Critical Safeguards
+
+Exercise untrusted/faulty device failure modes inside authorized local sandboxes per `linux-driver-porting-elysia/SKILL.md` (Section 3, DO-178C/ISO-26262-grade bounded execution):
+
+- Test **(a)** double-fetch DMA descriptor mutation (`CWE-367`), **(b)** all-ones MMIO reads (`0xFFFF_FFFF` / `0xFFFF_FFFF_FFFF_FFFF`) and stalled readiness bits for finite timeout exit, **(c)** overlapping or overflowing BAR/ECAM/ACPI/FDT regions and unauthorized DMA-window requests (default-deny IOMMU), **(d)** IRQ storms and simulated MCE/ECC poison-page quarantine, and **(e)** 4-tool formal non-regression proofs (Verus, Loom DPOR, Kani zero `kani::assume`, Miri leak-ON).
