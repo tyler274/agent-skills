@@ -37,9 +37,9 @@ Checklist (verify every applicable item on exact PR `HEAD`):
 - [ ] **(d) Complete overwrite or zeroization for in-place buffer reuse:** Every reused buffer, pooled slot, or page frame is either completely overwritten before exposure or explicitly zeroized on release/drop (zero cross-tenant `CWE-200` data leak).
 - [ ] **(e) Purple-team targeted audit of new fast paths:** Newly introduced fast paths, tile/offset calculations, and pool-allocation fallbacks are exercised by adversarial negative-input tests inside authorized local sandboxes (see `elysia-kernel-redteam`).
 
-## 4. Wave Cadence (Tri-Pillar Rule)
+## 4. Wave Cadence (Quad-Pillar Rule)
 
-Under the mandatory **Tri-Pillar Wave Composition Rule** (`elysian-swarm-driver/SKILL.md`, Section 5), every wave schedules an **independent performance profiling and optimization track** alongside its feature/backlog and dedicated purple-team audit tracks:
+Under the mandatory **Quad-Pillar Wave Composition Rule** (`elysian-swarm-driver/SKILL.md`, Section 5), every wave schedules an **independent performance profiling and optimization track** alongside its feature/backlog, dedicated purple-team audit, and docs/benchmarks/READMEs/book sync (`DAB-586`) tracks:
 
 - Produce real measured **before/after** benchmarks on representative workloads (record exact commands, metrics, and hardware vs virtualized execution context).
 - Gate every optimization on the Section 3 **Security-Invariant Preservation Gate for Performance Work** and the 4-tool formal proof suite (Verus, Loom DPOR, Kani with zero `kani::assume`, and Miri Tree Borrows with leak detection enabled).
