@@ -24,6 +24,7 @@ class ImportTests(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, code, result.stderr)
+        return result
 
     def test_install_check_and_repeat(self):
         self.run_sync("--check", code=1)
@@ -32,9 +33,41 @@ class ImportTests(unittest.TestCase):
         self.run_sync("--check")
         self.assertEqual(len(list(self.root.glob(".agents/skills/*/SKILL.md"))), 2)
         self.run_sync()
-        self.assertEqual(json.loads(self.lock.read_bytes()), sync.source_files()[1])
+        lock = json.loads(self.lock.read_bytes())
+        self.assertEqual(lock, sync.source_files()[1])
+        self.assertEqual(lock["profiles"], ["core"])
 
-    def test_upgrade_preserves_other_skills(self):
+    def test_list_profiles_and_all_skills_valid(self):
+        result = subprocess.run(
+            [sys.executable, sync.__file__, "--list-profiles"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("core", "elyos-kernel", "elyos-boot", "elyos-full", "book-narration", "irontomb-forge"):
+            self.assertIn(f"{name}:", result.stdout)
+        all_profiles = tuple(sync.PROFILES.keys())
+        files, pin = sync.source_files(all_profiles)
+        self.assertEqual(len(files), 17)
+        self.assertEqual(len(pin["sha256"]), 17)
+
+    def test_composable_profiles_and_lock_reuse(self):
+        self.run_sync("--profile", "elyos-boot", "--profile", "book-narration")
+        installed = sorted(p.parent.name for p in self.root.glob(".agents/skills/*/SKILL.md"))
+        expected = sorted(sync.resolve_skills(("elyos-boot", "book-narration")))
+        self.assertEqual(installed, expected)
+        lock = json.loads(self.lock.read_bytes())
+        self.assertEqual(lock["profiles"], ["elyos-boot", "book-narration"])
+        # Re-running --check without --profile reuses recorded lockfile profiles.
+        self.run_sync("--check")
+
+    def test_comma_separated_and_unknown_profile(self):
+        self.run_sync("--profile", "core,irontomb-forge")
+        lock = json.loads(self.lock.read_bytes())
+        self.assertEqual(lock["profiles"], ["core", "irontomb-forge"])
+        self.assertTrue((self.root / ".agents/skills/linear-prompt-spec/SKILL.md").exists())
+        self.run_sync("--profile", "nonexistent-profile", code=2)
+
+    def test_upgrade_legacy_lock_without_profiles_preserves_other_skills(self):
         old = b"previous revision"
         self.skill.parent.mkdir(parents=True)
         self.skill.write_bytes(old)
@@ -42,6 +75,7 @@ class ImportTests(unittest.TestCase):
         local.parent.mkdir()
         local.write_text("custom")
         pin = sync.source_files()[1]
+        pin.pop("profiles")
         pin["revision"] = "0" * 40
         pin["sha256"][str(self.skill.relative_to(self.root))] = hashlib.sha256(old).hexdigest()
         self.lock.write_text(json.dumps(pin))
@@ -49,6 +83,7 @@ class ImportTests(unittest.TestCase):
         self.run_sync("--check")
         self.assertEqual(local.read_text(), "custom")
         self.assertNotEqual(self.skill.read_bytes(), old)
+        self.assertEqual(json.loads(self.lock.read_bytes())["profiles"], ["core"])
 
     def test_local_edit_stops_all_imports(self):
         self.run_sync()
