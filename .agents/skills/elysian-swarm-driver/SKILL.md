@@ -33,11 +33,12 @@ Always clone fresh ephemeral workspaces under `/tmp/...` over **HTTPS** (`https:
 
 Follow the `elysia-formal-concurrency` playbook whenever touching concurrency, lock-free state machines, unbounded invariants, parsers, or mathematical specifications:
 
-1. **Verus** (unbounded `forall N` inductive invariants): `formal/verus/*.rs`, `snake_case` module names, zero `assume`/`admit`/`unsafe`. Run `./scripts/run-verus.sh` (or `./hack/run-verus.sh` in `PhiLia093`).
+1. **Verus** (unbounded `forall N` inductive invariants): `formal/verus/*.rs`, `snake_case` module names, zero `assume`/`admit`/`unsafe`, standalone **`fn main() {}`** (verify directly **without** `--crate-type=lib`). Register every new proof via a drop-in **`formal/proof-manifest.d/*.toml`** (`unbound=0`; do not edit shared `formal/proof-manifest.toml` concurrently). Always report results strictly as **`N verified (0 errors)`** plus the cumulative repo total (never legacy slash-zero notation).
 2. **Loom DPOR** (required on any new/modified `Atomic*`, `Ordering::*`, lock-free queue/ring, IRQ-to-waker bridge, or concurrent refcount): `RUSTFLAGS="--cfg loom" LOOM_MAX_PREEMPTIONS=2 cargo test --release --target x86_64-unknown-linux-gnu -p <crate> --lib loom_tests`.
 3. **Kani** (bounded bit-exact Rust model checking): `--solver cadical`, **zero `kani::assume`** in harnesses.
 4. **Miri** (strict-provenance Tree Borrows **with leak detection enabled**): `MIRIFLAGS="-Zmiri-tree-borrows -Zmiri-strict-provenance" cargo +nightly miri test` (do not pass `-Zmiri-ignore-leaks`).
 5. **Lean 4 `4.35.0` + `lean4export` NDJSON `3.1.0`**: Consume the unified flake `github:tyler274/elysian-realm?dir=nix/formal-toolchain` (zero `pkgs.elan`). Core Lean 4 only (no Mathlib, no `sorry`/`admit`/`axiom`/`unsafe`/`implemented_by`/`extern`; allowed axioms: `Classical.choice`, `Quot.sound`, `propext`). Never invoke `leanexport --version` (it blocks on stdin).
+6. **Dual-target kernel unit tests (`Elysia`)**: Use `#[cfg_attr(target_os = "none", elysia_macros::ktest)]` and `#[cfg_attr(not(target_os = "none"), test)]` instead of bare `#[test]` so `aarch64-unknown-none-softfloat` and host `usertest` both stay green.
 
 Also run `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings -D rustdoc::broken_intra_doc_links" cargo doc --no-deps`, TCB audit, and proof ratchet scripts wherever present.
 
@@ -64,9 +65,26 @@ Every wave going forward must include all four pillars before dispatch (no pilla
 3. **Independent Performance Profiling & Optimization track:** Real measured before/after benchmarks on representative workloads (with hardware vs virtualized context stated explicitly), strictly gated by the **Security-Invariant Preservation Gate for Performance Work** (`elysia-perf-profiling/SKILL.md`, Section 3) and 4-tool formal proofs.
 4. **Dedicated Docs, Benchmarks, READMEs & Book Sync track (`DAB-586`):** Keep `docs/book/` chapters, `metrics-snapshot.md`, appendices, `README.md`, `ROADMAP.md`, and published benchmark tables current on every wave so documentation and published metrics never drift (run `mdbook build docs/book` when book sources change).
 
+### Author-vs-Auditor Separation of Duties
+
+Never allow the author of a PR to act as its sole security, performance, or
+formal-proof auditor:
+
+- **Independent Purple-Team agent:** Audits both core subsystems and pre-merge
+  PR sweeps (negative inputs, boundary values, concurrency races, faulty/malicious
+  hardware vectors) in separate disjoint test files or audit reports.
+- **Independent Perf agent:** Measures before/after baselines on representative
+  workloads (never self-graded by the optimization author) and enforces the
+  Section 3 Security-Invariant Preservation Gate (`elysia-perf-profiling`).
+- **Independent Verifier agent:** Re-runs tests, guards, and the 4-tool formal
+  gate on the exact PR `HEAD` before `@shepherd` merges.
+- **Wave-end Release discipline:** Cut GitHub Releases via the `elysian-release-guard`
+  + OIDC Trusted Publishing workflow (`elysian-semver-release`); never run
+  manual `cargo publish`.
+
 ### Execution Cycle
 
 1. **Discover** open PRs, default branch SHAs, active `/tmp/` clones, and Linear milestones before assigning work.
-2. **Partition** all four pillars into tracks with strictly disjoint file scopes (avoid concurrent edits to root `Cargo.{toml,lock}`, `flake.{nix,lock}`, `SUMMARY.md`, and `scripts/tcb-unsafe-audit.sh` unless sequenced).
-3. **Verify** every PR across all four pillars through an independent verifier agent who re-runs checks on the exact PR `HEAD`.
-4. **Land** via `@shepherd` once verified and all CI checks pass, clean up ephemeral `/tmp/` workspaces, and transition Linear tickets only after the Section 6 closing gate passes.
+2. **Partition** all four pillars into tracks with strictly disjoint file scopes (avoid concurrent edits to root `Cargo.{toml,lock}`, `flake.{nix,lock}`, `SUMMARY.md`, `formal/proof-manifest.toml`, and `scripts/tcb-unsafe-audit.sh` unless sequenced; use drop-in `formal/proof-manifest.d/*.toml`).
+3. **Verify** every PR across all four pillars through an independent verifier agent who re-runs checks on the exact PR `HEAD` (plus independent Purple-Team and Perf sweeps on pre-merge PR batches).
+4. **Land & Release** via `@shepherd` once verified and all CI checks pass, clean up ephemeral `/tmp/` workspaces, cut monotonic wave-end GitHub Releases via OIDC Trusted Publishing (`elysian-semver-release`), and transition Linear tickets only after the Section 6 closing gate passes.

@@ -9,7 +9,7 @@ Run `python3 sync.py --list-profiles` to inspect every bundle:
 | Profile | Skills |
 | --- | --- |
 | `core` (default) | `linear-delivery`, `pr-with-evidence` |
-| `elyos-kernel` | `elysia-formal-concurrency`, `elysia-kernel-debugging`, `elysia-kernel-redteam`, `elysia-nested-vmm-debug`, `elysia-perf-profiling`, `elysia-time-travel-debug`, `firecracker-kernel-debug`, `linux-driver-porting-elysia`, `rust-linux-kernel-dev` |
+| `elyos-kernel` | `elysia-formal-concurrency`, `elysia-kernel-debugging`, `elysia-kernel-redteam`, `elysia-nested-vmm-debug`, `elysia-perf-profiling`, `elysia-time-travel-debug`, `elysia-upstream-watch`, `firecracker-kernel-debug`, `linux-driver-porting-elysia`, `rust-linux-kernel-dev` |
 | `elyos-boot` | `elysia-formal-concurrency`, `firecracker-kernel-debug`, `rust-uefi-secureboot-dev` |
 | `elyos-full` | `core` + `elyos-kernel` + `elyos-boot` + `elysian-semver-release`, `elysian-swarm-driver`, `linear-pr-traceability`, `linear-prompt-spec` |
 | `book-narration` | `elysian-book-narration`, `linear-prompt-spec` |

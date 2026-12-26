@@ -22,6 +22,7 @@ PROFILES = {
         "elysia-nested-vmm-debug",
         "elysia-perf-profiling",
         "elysia-time-travel-debug",
+        "elysia-upstream-watch",
         "firecracker-kernel-debug",
         "linux-driver-porting-elysia",
         "rust-linux-kernel-dev",
