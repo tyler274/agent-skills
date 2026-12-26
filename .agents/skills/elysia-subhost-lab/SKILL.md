@@ -51,7 +51,17 @@ Use `crates/elysian-subhost-mcp` to bridge Host Antigravity or Cyrene CI runners
 5. On any fault-injection test, capture diagnostics, trip or stop cleanly, and roll back the disposable ZFS CoW clone under `agents/elysian/vms/`.
 6. Tag any step requiring physical bare-metal peripherals as `[hardware-blocked: DAB-638]` rather than fabricating pass results.
 
-## 4. Security Boundaries
+## 4. Shadow Dogfood Protocol (`DAB-1484` / `M29.4`)
+
+When running IronTomb or `elygit-shadow` experiments alongside the L1 sub-host lab:
+
+- Keep shadow forge state strictly under `/agents/elysian/forge/` (verified mounted with `findmnt`); never place forge state under `/tmp` or `rpool`.
+- Linear, GitHub, and upstream C `git` remain 100% authoritative. Keep `shadow_mode = true` so outbound writes are hard-blocked at both policy and transport layers.
+- Connect agents via dual-protocol MCP (`linear-mcp` authoritative + `irontomb-mcp` shadow) through `elysian-acp-agent::dual_mcp`, ensuring `ShadowWrite` operations target `irontomb-mcp` exclusively.
+- Emit operation latency, parity, and outbound-block telemetry exclusively through `elysian-dogfood-telemetry`, which strips tokens, API keys, credentials, emails, and control bytes prior to retention.
+- See `.agents/skills/irontomb-forge/SKILL.md` for the complete IronTomb and `elygit-shadow` operational checklist.
+
+## 5. Security Boundaries
 
 - Do not copy GPL or CDDL source code into `MIT OR Apache-2.0` crates.
 - Do not store bearer tokens, private keys, access codes, or personal drive serials in git, fixtures, or logs.
