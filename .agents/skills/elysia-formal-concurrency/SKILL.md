@@ -59,7 +59,7 @@ cargo-kani kani -p <crate> -j --solver cadical --output-format terse
 ```sh
 ./scripts/check-lean.sh --require-lean --check-links --json
 # With lean4 >= 4.35.0:
-./scripts/check-lean.sh --require-lean --check-links --export-ndjson /tmp/lean-ndjson --json
+./scripts/check-lean.sh --require-lean --check-links --export-ndjson /agents/elysian/host/tmp/lean-ndjson --json
 ```
 
 Warning: never pass `--version` to `leanexport`; it ignores the flag and

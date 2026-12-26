@@ -18,7 +18,13 @@ Playbook for coordinating parallel agent swarms across the **ElyOS (Elysian-Real
 | `tyler274/ElyMalloc` | `main3` | Hardened `MI_SECURE` allocator (`elymalloc-core`, `elymalloc-c`, `vma-core`, `vma-c`) |
 | `tyler274/nixos` | `main` | Thin downstream host configuration (`cyrene.boot.usePhiLia093 = false` default) |
 
-Always clone fresh ephemeral workspaces under `/tmp/...` over **HTTPS** (`https://github.com/tyler274/<repo>.git`). Never modify protected host working copies under the user's code directory.
+Always clone fresh ephemeral workspaces over **HTTPS** (`https://github.com/tyler274/<repo>.git`) onto the dedicated `agents` ZFS pool whenever `/agents/elysian/host` is mounted:
+
+- **Clones:** `/agents/elysian/host/work/<track>` (fallback: `/tmp/<track>` only when `/agents/elysian/host` is absent).
+- **Temp files:** `TMPDIR=/agents/elysian/host/tmp` (verifiers use `/agents/elysian/host/tmp/<verifier>-*`).
+- **Cargo build cache:** `CARGO_TARGET_DIR=/agents/elysian/host/cache/target` (keep builds off `rpool/nixos/tmp`).
+
+Never modify protected host working copies under the user's code directory.
 
 ## 2. Tracking, Signing & PR Governance
 
@@ -84,7 +90,7 @@ formal-proof auditor:
 
 ### Execution Cycle
 
-1. **Discover** open PRs, default branch SHAs, active `/tmp/` clones, and Linear milestones before assigning work.
+1. **Discover** open PRs, default branch SHAs, active `/agents/elysian/host/work/` (or fallback `/tmp/`) clones, and Linear milestones before assigning work.
 2. **Partition** all four pillars into tracks with strictly disjoint file scopes (avoid concurrent edits to root `Cargo.{toml,lock}`, `flake.{nix,lock}`, `SUMMARY.md`, `formal/proof-manifest.toml`, and `scripts/tcb-unsafe-audit.sh` unless sequenced; use drop-in `formal/proof-manifest.d/*.toml`).
 3. **Verify** every PR across all four pillars through an independent verifier agent who re-runs checks on the exact PR `HEAD` (plus independent Purple-Team and Perf sweeps on pre-merge PR batches).
-4. **Land & Release** via `@shepherd` once verified and all CI checks pass, clean up ephemeral `/tmp/` workspaces, cut monotonic wave-end GitHub Releases via OIDC Trusted Publishing (`elysian-semver-release`), and transition Linear tickets only after the Section 6 closing gate passes.
+4. **Land & Release** via `@shepherd` once verified and all CI checks pass, clean up ephemeral `/agents/elysian/host/work/` (or fallback `/tmp/`) workspaces and `target/` directories, cut monotonic wave-end GitHub Releases via OIDC Trusted Publishing (`elysian-semver-release`), and transition Linear tickets only after the Section 6 closing gate passes.
