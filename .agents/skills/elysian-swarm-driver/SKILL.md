@@ -24,7 +24,18 @@ Always clone fresh ephemeral workspaces over **HTTPS** (`https://github.com/tyle
 - **Temp files:** `TMPDIR=/agents/elysian/host/tmp` (verifiers use `/agents/elysian/host/tmp/<verifier>-*`).
 - **Cargo build cache:** `CARGO_TARGET_DIR=/agents/elysian/host/cache/target` (keep builds off `rpool/nixos/tmp`).
 - **Nested sub-host VM disks:** `/agents/elysian/vms/` (`agents/elysian/vms` ZFS CoW clones; see `elysia-subhost-lab/SKILL.md`).
+- **Shadow forge state:** `/agents/elysian/forge/` (`agents/elysian/forge` ZFS dataset with snapshot-on-push and fail-closed `findmnt` mount guard; see `irontomb-forge/SKILL.md`).
 - **L1 sub-host remote dev:** Use the capability-scoped `elysian-subhost-mcp` bridge (`stdio`, `vsock`, or `/run/elysian-subhost/*.sock`) for Host Antigravity and Cyrene CI runner access into the L1 sub-host; never grant `CAP_HOST_STORAGE_MUTATE` or pass `/boot`, `/efi`, `/etc/nixos`, `/var/lib/sbctl`, `/dev/*`, or `/tmp/*` paths across the bridge.
+
+### Shadow Dogfood Protocol (`DAB-1484` / `M29.4`)
+
+While IronTomb and `elygit` run in shadow dogfood mode:
+
+1. **Authoritative sources remain unchanged:** Linear, GitHub, and upstream C `git` are 100% authoritative.
+2. **Hard-blocked outbound writes:** `shadow_mode = true` unconditionally blocks outbound writes back to Linear, GitHub, or upstream remotes at **both** the policy layer and the transport layer (even if a caller misconfigures `transport_outbound_enabled = true` or presents a valid HITL token).
+3. **Dual-protocol MCP routing:** `elysian-acp-agent::dual_mcp` wires `irontomb-mcp` alongside `linear-mcp`. Reads are permitted on both; `ShadowWrite` is strictly confined to `irontomb-mcp`; cross-server tool spoofing is rejected fail closed.
+4. **Redacted telemetry only:** Record latency, parity, and outbound-block counters through `elysian-dogfood-telemetry` (`MAX_TELEMETRY_EVENTS = 256`, `MAX_TELEMETRY_TEXT_BYTES = 4096`), which strips credentials, bearer tokens, API keys, sensitive `key=value` assignments, emails, NUL bytes, and control characters before storage.
+5. **No `elygit-shadow` mutation:** `elygit-shadow` performs differential parity checks against upstream C `git` and never mutates authoritative refs.
 
 Never modify protected host working copies under the user's code directory.
 
