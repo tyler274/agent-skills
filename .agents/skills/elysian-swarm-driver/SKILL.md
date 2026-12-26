@@ -23,6 +23,8 @@ Always clone fresh ephemeral workspaces over **HTTPS** (`https://github.com/tyle
 - **Clones:** `/agents/elysian/host/work/<track>` (fallback: `/tmp/<track>` only when `/agents/elysian/host` is absent).
 - **Temp files:** `TMPDIR=/agents/elysian/host/tmp` (verifiers use `/agents/elysian/host/tmp/<verifier>-*`).
 - **Cargo build cache:** `CARGO_TARGET_DIR=/agents/elysian/host/cache/target` (keep builds off `rpool/nixos/tmp`).
+- **Nested sub-host VM disks:** `/agents/elysian/vms/` (`agents/elysian/vms` ZFS CoW clones; see `elysia-subhost-lab/SKILL.md`).
+- **L1 sub-host remote dev:** Use the capability-scoped `elysian-subhost-mcp` bridge (`stdio`, `vsock`, or `/run/elysian-subhost/*.sock`) for Host Antigravity and Cyrene CI runner access into the L1 sub-host; never grant `CAP_HOST_STORAGE_MUTATE` or pass `/boot`, `/efi`, `/etc/nixos`, `/var/lib/sbctl`, `/dev/*`, or `/tmp/*` paths across the bridge.
 
 Never modify protected host working copies under the user's code directory.
 
