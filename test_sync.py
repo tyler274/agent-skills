@@ -47,8 +47,8 @@ class ImportTests(unittest.TestCase):
             self.assertIn(f"{name}:", result.stdout)
         all_profiles = tuple(sync.PROFILES.keys())
         files, pin = sync.source_files(all_profiles)
-        self.assertEqual(len(files), 17)
-        self.assertEqual(len(pin["sha256"]), 17)
+        self.assertEqual(len(files), 18)
+        self.assertEqual(len(pin["sha256"]), 18)
 
     def test_composable_profiles_and_lock_reuse(self):
         self.run_sync("--profile", "elyos-boot", "--profile", "book-narration")
