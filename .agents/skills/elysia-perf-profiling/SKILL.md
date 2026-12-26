@@ -11,7 +11,7 @@ Compare reference Linux vs **Elysia** on boot time, syscall latency, pipe contex
 
 ```sh
 nix run .#elysian-perf-bench -- --diff --kernel /path/to/elysia --archive-always
-nix run .#elysian-perf-bench -- --diff-reports /tmp/base/perf-report.json /tmp/cand/perf-report.json
+nix run .#elysian-perf-bench -- --diff-reports /agents/elysian/host/tmp/base/perf-report.json /agents/elysian/host/tmp/cand/perf-report.json
 ```
 
 Fail closed on guest syscall errors, missing metrics, or regressions beyond the configured ratchet tolerance.
