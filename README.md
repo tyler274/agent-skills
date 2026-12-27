@@ -1,21 +1,29 @@
 # Shared agent skills
 
-Canonical cross-project and Elysian Realm skills live under `.agents/skills/` and are synced into consumer repositories in composable `--profile` bundles via `sync.py`. Keep repo-specific build commands, hardware notes, and PR templates in the consumer repository.
+Canonical cross-project skills live under `.agents/skills/` and are synced into consumer repositories in composable `--profile` bundles via `sync.py`. Skills are organized into a strict **3-layer architecture** with zero cross-domain bleed between OS development and game development:
+
+- **Layer 1 (Shared General Engineering):** Universal orchestration, delivery, traceability, evidence, and pure-Rust CLI/MCP architecture shared by both OS and Game Dev stacks.
+- **Layer 2 (OS Development Specialization):** ElyOS kernel, UEFI boot, formal OS proofs, ZFS/sub-host policies, and stack release tooling (zero game/Bevy/hosiery/MTG bleed).
+- **Layer 3 (Game Development Specialization):** Asset clean-room pipelines, Bevy UX/QA, MTG rules/purple-team security, formal game proofs, hair/cloth/hosiery physics/shading, path tracing/neural rendering, and frame/memory profiling (zero OS/UEFI/kernel/Firecracker bleed).
+
+Keep repo-specific build commands, hardware notes, and PR templates in the consumer repository.
 
 ## Profiles
 
 Run `python3 sync.py --list-profiles` to inspect every bundle:
 
-| Profile | Skills |
-| --- | --- |
-| `core` (default) | `linear-delivery`, `pr-with-evidence` |
-| `elyos-kernel` | `elysia-formal-concurrency`, `elysia-kernel-debugging`, `elysia-kernel-redteam`, `elysia-nested-vmm-debug`, `elysia-perf-profiling`, `elysia-time-travel-debug`, `elysia-upstream-watch`, `firecracker-kernel-debug`, `linux-driver-porting-elysia`, `rust-linux-kernel-dev` |
-| `elyos-boot` | `elysia-formal-concurrency`, `firecracker-kernel-debug`, `rust-uefi-secureboot-dev` |
-| `elyos-full` | `core` + `elyos-kernel` + `elyos-boot` + `elysian-semver-release`, `elysian-swarm-driver`, `linear-pr-traceability`, `linear-prompt-spec` |
-| `book-narration` | `elysian-book-narration`, `linear-prompt-spec` |
-| `irontomb-forge` | `linear-delivery`, `pr-with-evidence`, `linear-pr-traceability`, `linear-prompt-spec`, `elysian-semver-release` |
+| Profile | Layer | Skills |
+| --- | --- | --- |
+| `core` (default) | 1 | `linear-delivery`, `pr-with-evidence` |
+| `elyos-kernel` | 2 | `elysia-formal-concurrency`, `elysia-kernel-debugging`, `elysia-kernel-redteam`, `elysia-nested-vmm-debug`, `elysia-perf-profiling`, `elysia-time-travel-debug`, `elysia-upstream-watch`, `firecracker-kernel-debug`, `linux-driver-porting-elysia`, `rust-linux-kernel-dev` |
+| `elyos-boot` | 2 | `elysia-formal-concurrency`, `firecracker-kernel-debug`, `rust-uefi-secureboot-dev` |
+| `elyos-full` | 1 + 2 | `core` + `elyos-kernel` + `elyos-boot` + `elyos-stack-driver`, `elysian-cli-mcp-architecture`, `elysian-semver-release`, `elysian-swarm-driver`, `linear-pr-traceability`, `linear-prompt-spec` |
+| `gamedev` | 3 | `ef-asset-pipeline-cleanroom`, `ef-bevy-ux-and-visual-qa`, `ef-formal-verification`, `ef-hair-cloth-hosiery`, `ef-mtg-rules-and-purple-team`, `ef-pathtrace-neural-rendering`, `ef-perf-memory-profiling` |
+| `gamedev-full` | 1 + 3 | `core` + `elysian-cli-mcp-architecture`, `elysian-swarm-driver`, `linear-pr-traceability` + `gamedev` |
+| `book-narration` | Aux | `elysian-book-narration`, `linear-prompt-spec` |
+| `irontomb-forge` | Aux | `linear-delivery`, `pr-with-evidence`, `linear-pr-traceability`, `linear-prompt-spec`, `elysian-semver-release` |
 
-`--profile` is repeatable or comma-separated (for example `--profile elyos-full --profile book-narration` or `--profile core,book-narration`). Omitting `--profile` defaults to `core` on new consumers, keeping default behavior backward-compatible with `linear-delivery` and `pr-with-evidence`, and reuses the recorded `profiles` list on existing lockfiles.
+`--profile` is repeatable or comma-separated (for example `--profile elyos-full --profile book-narration` or `--profile gamedev-full`). Omitting `--profile` defaults to `core` on new consumers, keeping default behavior backward-compatible with `linear-delivery` and `pr-with-evidence`, and reuses the recorded `profiles` list on existing lockfiles.
 
 ## Import or update
 
@@ -25,7 +33,8 @@ Use Git and Python 3.10 or newer. Check out a reviewed commit of this repository
 git switch --detach <reviewed-commit>
 python3 sync.py ../voice-lab ../DabneyMoeWebsite
 python3 sync.py --profile elyos-full --profile book-narration ../elysian-realm
-python3 sync.py --check ../voice-lab ../elysian-realm
+python3 sync.py --profile gamedev-full ../my-bevy-game
+python3 sync.py --check ../voice-lab ../elysian-realm ../my-bevy-game
 ```
 
 The importer reads skills from committed `HEAD`, not uncommitted edits. Commit the ordinary `.agents/skills/` files and `.agents/agent-skills.lock` together via each project's PR. A plain clone includes the synced skills without network access or a submodule checkout. The lockfile records `source`, `revision`, active `profiles`, and per-file `sha256` digests.

@@ -43,6 +43,15 @@ PROFILES = {
         "linear-prompt-spec",
         "pr-with-evidence",
     ),
+    "gamedev": (
+        "ef-asset-pipeline-cleanroom",
+        "ef-bevy-ux-and-visual-qa",
+        "ef-formal-verification",
+        "ef-hair-cloth-hosiery",
+        "ef-mtg-rules-and-purple-team",
+        "ef-pathtrace-neural-rendering",
+        "ef-perf-memory-profiling",
+    ),
 }
 PROFILES["elyos-full"] = tuple(
     sorted(
@@ -50,10 +59,23 @@ PROFILES["elyos-full"] = tuple(
             *PROFILES["core"],
             *PROFILES["elyos-kernel"],
             *PROFILES["elyos-boot"],
+            "elyos-stack-driver",
+            "elysian-cli-mcp-architecture",
             "elysian-semver-release",
             "elysian-swarm-driver",
             "linear-pr-traceability",
             "linear-prompt-spec",
+        }
+    )
+)
+PROFILES["gamedev-full"] = tuple(
+    sorted(
+        {
+            *PROFILES["core"],
+            "elysian-cli-mcp-architecture",
+            "elysian-swarm-driver",
+            "linear-pr-traceability",
+            *PROFILES["gamedev"],
         }
     )
 )
