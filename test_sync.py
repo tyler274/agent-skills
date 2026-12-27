@@ -43,12 +43,62 @@ class ImportTests(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in ("core", "elyos-kernel", "elyos-boot", "elyos-full", "book-narration", "irontomb-forge"):
+        for name in (
+            "core",
+            "elyos-kernel",
+            "elyos-boot",
+            "elyos-full",
+            "gamedev",
+            "gamedev-full",
+            "book-narration",
+            "irontomb-forge",
+        ):
             self.assertIn(f"{name}:", result.stdout)
         all_profiles = tuple(sync.PROFILES.keys())
         files, pin = sync.source_files(all_profiles)
-        self.assertEqual(len(files), 18)
-        self.assertEqual(len(pin["sha256"]), 18)
+        self.assertEqual(len(files), 27)
+        self.assertEqual(len(pin["sha256"]), 27)
+
+    def test_three_layer_profile_isolation_and_shared_core(self):
+        elyos_full = set(sync.resolve_skills(("elyos-full",)))
+        gamedev = set(sync.resolve_skills(("gamedev",)))
+        gamedev_full = set(sync.resolve_skills(("gamedev-full",)))
+
+        expected_gamedev = {
+            "ef-asset-pipeline-cleanroom",
+            "ef-bevy-ux-and-visual-qa",
+            "ef-formal-verification",
+            "ef-hair-cloth-hosiery",
+            "ef-mtg-rules-and-purple-team",
+            "ef-pathtrace-neural-rendering",
+            "ef-perf-memory-profiling",
+        }
+        self.assertEqual(gamedev, expected_gamedev)
+        self.assertTrue(expected_gamedev.issubset(gamedev_full))
+
+        # Both full profiles include Layer 1 shared orchestration and CLI/MCP skills.
+        shared_layer1 = {"elysian-swarm-driver", "elysian-cli-mcp-architecture"}
+        self.assertTrue(shared_layer1.issubset(elyos_full))
+        self.assertTrue(shared_layer1.issubset(gamedev_full))
+
+        # Zero game bleed into elyos-full.
+        self.assertEqual([s for s in elyos_full if s.startswith("ef-")], [])
+
+        # Zero OS-only bleed into gamedev-full.
+        os_only_exact = {
+            "elyos-stack-driver",
+            "firecracker-kernel-debug",
+            "linux-driver-porting-elysia",
+            "rust-linux-kernel-dev",
+            "rust-uefi-secureboot-dev",
+        }
+        self.assertEqual(gamedev_full & os_only_exact, set())
+        self.assertEqual([s for s in gamedev_full if s.startswith("elysia-")], [])
+
+        # Verify gamedev-full installs cleanly into a consumer repo.
+        self.run_sync("--profile", "gamedev-full")
+        installed = {p.parent.name for p in self.root.glob(".agents/skills/*/SKILL.md")}
+        self.assertEqual(installed, gamedev_full)
 
     def test_composable_profiles_and_lock_reuse(self):
         self.run_sync("--profile", "elyos-boot", "--profile", "book-narration")
