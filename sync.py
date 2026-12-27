@@ -11,74 +11,11 @@ LOCK = Path(".agents/agent-skills.lock")
 SOURCE_URL = "https://github.com/tyler274/agent-skills"
 
 PROFILES = {
-    "core": (
-        "linear-delivery",
-        "pr-with-evidence",
-    ),
-    "elyos-kernel": (
-        "elysia-formal-concurrency",
-        "elysia-kernel-debugging",
-        "elysia-kernel-redteam",
-        "elysia-nested-vmm-debug",
-        "elysia-perf-profiling",
-        "elysia-time-travel-debug",
-        "elysia-upstream-watch",
-        "firecracker-kernel-debug",
-        "linux-driver-porting-elysia",
-        "rust-linux-kernel-dev",
-    ),
-    "elyos-boot": (
-        "elysia-formal-concurrency",
-        "firecracker-kernel-debug",
-        "rust-uefi-secureboot-dev",
-    ),
-    "book-narration": (
-        "elysian-book-narration",
-        "linear-prompt-spec",
-    ),
-    "irontomb-forge": (
-        "elysian-semver-release",
-        "linear-delivery",
-        "linear-pr-traceability",
-        "linear-prompt-spec",
-        "pr-with-evidence",
-    ),
-    "gamedev": (
-        "ef-asset-pipeline-cleanroom",
-        "ef-bevy-ux-and-visual-qa",
-        "ef-formal-verification",
-        "ef-hair-cloth-hosiery",
-        "ef-mtg-rules-and-purple-team",
-        "ef-pathtrace-neural-rendering",
-        "ef-perf-memory-profiling",
-    ),
+    name: tuple(skills)
+    for name, skills in json.loads(
+        (SOURCE / "profiles.json").read_text(encoding="utf-8")
+    ).items()
 }
-PROFILES["elyos-full"] = tuple(
-    sorted(
-        {
-            *PROFILES["core"],
-            *PROFILES["elyos-kernel"],
-            *PROFILES["elyos-boot"],
-            "elyos-stack-driver",
-            "elysian-cli-mcp-architecture",
-            "elysian-semver-release",
-            "elysian-swarm-driver",
-            "linear-pr-traceability",
-            "linear-prompt-spec",
-        }
-    )
-)
-PROFILES["gamedev-full"] = tuple(
-    sorted(
-        {
-            *PROFILES["core"],
-            "elysian-cli-mcp-architecture",
-            "elysian-swarm-driver",
-            "linear-pr-traceability",
-            *PROFILES["gamedev"],
-        }
-    )
-)
 
 # Backwards-compatible default skill list.
 SKILLS = PROFILES["core"]

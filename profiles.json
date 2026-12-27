@@ -1,0 +1,85 @@
+{
+  "book-narration": [
+    "elysian-book-narration",
+    "linear-prompt-spec"
+  ],
+  "core": [
+    "linear-delivery",
+    "pr-with-evidence"
+  ],
+  "elyos-boot": [
+    "elysia-formal-concurrency",
+    "firecracker-kernel-debug",
+    "rust-uefi-secureboot-dev"
+  ],
+  "elyos-full": [
+    "elyos-stack-driver",
+    "elysia-formal-concurrency",
+    "elysia-kernel-debugging",
+    "elysia-kernel-redteam",
+    "elysia-perf-profiling",
+    "elysia-time-travel-debug",
+    "elysia-upstream-watch",
+    "elysian-cli-mcp-architecture",
+    "elysian-semver-release",
+    "elysian-swarm-driver",
+    "firecracker-kernel-debug",
+    "linear-delivery",
+    "linear-pr-traceability",
+    "linear-prompt-spec",
+    "linux-driver-porting-elysia",
+    "pr-with-evidence",
+    "rust-linux-kernel-dev",
+    "rust-uefi-secureboot-dev"
+  ],
+  "elyos-kernel": [
+    "elysia-formal-concurrency",
+    "elysia-kernel-debugging",
+    "elysia-kernel-redteam",
+    "elysia-nested-vmm-debug",
+    "elysia-perf-profiling",
+    "elysia-time-travel-debug",
+    "elysia-upstream-watch",
+    "firecracker-kernel-debug",
+    "linux-driver-porting-elysia",
+    "rust-linux-kernel-dev"
+  ],
+  "gamedev": [
+    "ef-asset-pipeline-cleanroom",
+    "ef-bevy-ux-and-visual-qa",
+    "ef-formal-verification",
+    "ef-hair-cloth-hosiery",
+    "ef-mtg-rules-and-purple-team",
+    "ef-pathtrace-neural-rendering",
+    "ef-perf-memory-profiling"
+  ],
+  "gamedev-full": [
+    "ef-asset-pipeline-cleanroom",
+    "ef-bevy-ux-and-visual-qa",
+    "ef-formal-verification",
+    "ef-hair-cloth-hosiery",
+    "ef-mtg-rules-and-purple-team",
+    "ef-pathtrace-neural-rendering",
+    "ef-perf-memory-profiling",
+    "elysian-cli-mcp-architecture",
+    "elysian-swarm-driver",
+    "linear-delivery",
+    "linear-pr-traceability",
+    "pr-with-evidence"
+  ],
+  "irontomb-forge": [
+    "elysian-semver-release",
+    "linear-delivery",
+    "linear-pr-traceability",
+    "linear-prompt-spec",
+    "pr-with-evidence"
+  ],
+  "shared": [
+    "elysian-cli-mcp-architecture",
+    "elysian-swarm-driver",
+    "linear-delivery",
+    "linear-pr-traceability",
+    "linear-prompt-spec",
+    "pr-with-evidence"
+  ]
+}
