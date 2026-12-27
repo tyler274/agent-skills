@@ -1,6 +1,6 @@
 ---
 name: elyos-stack-driver
-description: ElyOS (Elysian-Realm Operating System) Layer 2 specialization covering the 6-repo OS inventory, /agents/elysian/host ZFS layout, L1 sub-host MCP bridge policy, Shadow Dogfood Protocol (DAB-1484), 4-tool formal proof gates, Elysia dual-target ktest, and OS release/docs invariants.
+description: ElyOS (Elysian-Realm Operating System) Layer 2 specialization covering the 6-repo OS inventory, /agents/elysian/host ZFS layout, L1 sub-host MCP bridge policy, Shadow Dogfood Protocol (DAB-1484), blocking 5-tool formal proof gates (Verus, Loom, Kani, Miri, Lean 4), Elysia dual-target ktest, and OS release/docs invariants.
 ---
 
 # ElyOS Stack Driver (Layer 2)
@@ -54,9 +54,9 @@ While IronTomb and `elygit` run in shadow dogfood mode:
 
 ---
 
-## 4. Mandatory 4-Tool Formal Verification & OS Concurrency Gate
+## 4. Mandatory Blocking 5-Tool Formal Verification & OS Concurrency Gate
 
-Follow `elysia-formal-concurrency` whenever touching concurrency, lock-free state machines, unbounded invariants, parsers, or mathematical specifications:
+Follow `elysia-formal-concurrency` whenever touching atomics, concurrency, drivers/IRQ-to-waker bridges, network/storage protocols, syscalls, parsers, security invariants, unbounded invariants, or mathematical specifications. All **five tools** are **BLOCKING** for PR submission and verifier sign-off:
 
 1. **Verus** (unbounded `forall N` inductive invariants): `formal/verus/*.rs`, `snake_case` module names, zero `assume`/`admit`/`unsafe`, standalone **`fn main() {}`** (verify directly **without** `--crate-type=lib`). Register every new proof via a drop-in **`formal/proof-manifest.d/*.toml`** (`unbound=0`; do not edit shared `formal/proof-manifest.toml` concurrently). Always report results strictly as **`N verified (0 errors)`** plus the cumulative repo total (never legacy slash-zero notation).
 2. **Loom DPOR** (required on any new/modified `Atomic*`, `Ordering::*`, lock-free queue/ring, IRQ-to-waker bridge, or concurrent refcount): `RUSTFLAGS="--cfg loom" LOOM_MAX_PREEMPTIONS=2 cargo test --release --target x86_64-unknown-linux-gnu -p <crate> --lib loom_tests`.
@@ -64,6 +64,9 @@ Follow `elysia-formal-concurrency` whenever touching concurrency, lock-free stat
 4. **Miri** (strict-provenance Tree Borrows **with leak detection enabled**): `MIRIFLAGS="-Zmiri-tree-borrows -Zmiri-strict-provenance" cargo +nightly miri test` (do not pass `-Zmiri-ignore-leaks`).
 5. **Lean 4 `4.35.0` + `lean4export` NDJSON `3.1.0`**: Consume the unified flake `github:tyler274/elysian-realm?dir=nix/formal-toolchain` (zero `pkgs.elan`). Core Lean 4 only (no Mathlib, no `sorry`/`admit`/`axiom`/`unsafe`/`implemented_by`/`extern`; allowed axioms: `Classical.choice`, `Quot.sound`, `propext`). Never invoke `leanexport --version` (it blocks on stdin).
 6. **Dual-target kernel unit tests (`Elysia`)**: Use `#[cfg_attr(target_os = "none", elysia_macros::ktest)]` and `#[cfg_attr(not(target_os = "none"), test)]` instead of bare `#[test]` so `aarch64-unknown-none-softfloat` and host `usertest` both stay green.
+
+- **No `crates/kernel/` evasion:** Never leave new `Atomic*` or state-machine code solely inside non-host-testable `crates/kernel/` modules to evade Loom, Kani, or Miri; extract the pure-safe contract into a `#![no_std]`/`#![forbid(unsafe_code)]` library crate so all five tools verify production code.
+- **Explicit pass-count gate:** PR `## Verification` and independent verifier sign-offs must list executed pass counts for every applicable tool (`Verus`, `Loom`, `Kani`, `Miri`, `Lean 4`). Block `VERIFIED PASS` if any applicable tool is missing without an explicit `[followup-required: DAB-NNN]` waiver referencing a distinct open Linear ticket.
 
 Also run `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings -D rustdoc::broken_intra_doc_links" cargo doc --no-deps`, TCB audit, and proof ratchet scripts wherever present.
 

@@ -92,7 +92,7 @@ Never allow the author of a PR to act as its sole security, performance, or form
 
 - **Independent Purple-Team agent:** Audits core subsystems and pre-merge PR sweeps (negative inputs, boundary values, concurrency races, redaction/injection vectors) in disjoint test files or audit reports.
 - **Independent Perf agent:** Measures before/after baselines on representative workloads and enforces the Security-Invariant Preservation Gate (optimization authors never self-grade their own gains).
-- **Independent Verifier agent:** Re-runs tests, linters, clean-room checks, and formal gates on the exact PR `HEAD` before merge.
+- **Independent Verifier agent:** Re-runs tests, linters, clean-room checks, and formal gates on the exact PR `HEAD` before merge. For repositories using the 5-tool formal gate (`Verus`, `Loom`, `Kani`, `Miri`, `Lean 4`; see `elysia-formal-concurrency` and `elyos-stack-driver`), require executed pass counts for every applicable tool (Verus strictly as `N verified (0 errors)`, zero `kani::assume`, Miri leak detection ON) and block `VERIFIED PASS` if any applicable tool is missing without an explicit `[followup-required: DAB-NNN]` waiver referencing a distinct open Linear ticket. Never leave new `Atomic*` or state-machine code solely inside non-host-testable `crates/kernel/` modules to evade Loom, Kani, or Miri.
 - **Wave-end Release discipline:** Cut releases through automated release workflows and OIDC Trusted Publishing where configured; never run manual ad-hoc publishes from agent shells.
 
 ---
