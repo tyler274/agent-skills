@@ -15,7 +15,21 @@ Pair this Layer 1 core with the matching domain overlay skill(s):
 
 ---
 
-## 1. Turn-0 Dynamic Discovery
+## 1. Single Source of Truth (`tyler274/agent-skills`)
+
+All `.agents/skills/*` files across consumer repositories are vendored from
+**`https://github.com/tyler274/agent-skills`** and pinned in
+`.agents/agent-skills.lock`.
+
+- **Never edit `.agents/skills/*` directly inside a consumer repository**
+  (`nixos`, `Elysia`, `elysian-realm`, `PhiLia093`, `ElyLD`, `ElyMalloc`).
+- Land every skill edit in `tyler274/agent-skills` first, then fan out the
+  merged 40-char commit SHA across all consumers via `sync.py` (enforced in CI
+  by `.github/workflows/agent-skills-drift.yml` / `skills-drift.yml`).
+
+---
+
+## 2. Turn-0 Dynamic Discovery
 
 Never rely on stale chat summaries or remembered branch heads. Before assigning wave tracks, inspect live workspace and CI state in parallel:
 
@@ -29,7 +43,7 @@ Also query active Linear milestones / project tickets, default branch SHAs, and 
 
 ---
 
-## 2. Parallelism, Model Stability & Quota Discipline
+## 3. Parallelism, Model Stability & Quota Discipline
 
 - **Parallel lane floor:** Maintain **4 to 6 concurrent lanes** when independent disjoint scopes exist so throughput stays high without stalling on serial bottlenecks.
 - **Reusable idle subagents:** Reuse idle `@verifier`, `@purple-team`, `@perf`, and `browser` / QA subagents across waves rather than spawning duplicate cold sessions with redundant context cost.
@@ -39,7 +53,7 @@ Also query active Linear milestones / project tickets, default branch SHAs, and 
 
 ---
 
-## 3. Host RAM, Nix Store & Build Guards
+## 4. Host RAM, Nix Store & Build Guards
 
 Heavy Rust/WASM/Nix fan-out can OOM workstations rapidly if left unguarded:
 
@@ -50,7 +64,7 @@ Heavy Rust/WASM/Nix fan-out can OOM workstations rapidly if left unguarded:
 
 ---
 
-## 4. Scoped Fast-Lane CI, `Cargo.lock` Merges & Dirty Checkout Hygiene
+## 5. Scoped Fast-Lane CI, `Cargo.lock` Merges & Dirty Checkout Hygiene
 
 - **Scoped fast-lane CI splitting:** Split PR CI into a fast scoped lane (changed crates/packages only: `fmt`, `clippy -D warnings`, targeted unit tests) and full/nightly lanes for exhaustive builds, proofs, or cross-targets.
 - **Zero-external-`Cargo.lock`-churn batching:** Group unrelated dependency bumps separately from feature PRs. Avoid touching external crate versions inside feature branches so parallel PRs stay cleanly rebaseable.
@@ -63,7 +77,7 @@ Heavy Rust/WASM/Nix fan-out can OOM workstations rapidly if left unguarded:
 
 ---
 
-## 5. Tracking, Signing & PR Governance
+## 6. Tracking, Signing & PR Governance
 
 - **Linear & GitHub Traceability:** Every branch and PR maps to a real `DAB-NNN` ticket before coding begins (`dab-<nnn>-<slug>` branch names; `[DAB-<nnn>] <type>(<scope>): <subject>` PR titles).
 - **Conventional Commits:** Use `feat(scope): ...`, `fix(scope): ...`, `perf(scope): ...`, `docs(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `ci(scope): ...`.
@@ -75,7 +89,7 @@ Heavy Rust/WASM/Nix fan-out can OOM workstations rapidly if left unguarded:
 
 ---
 
-## 6. Mandatory Quad-Pillar Wave Composition Rule
+## 7. Mandatory Quad-Pillar Wave Composition Rule
 
 Every wave must include all four pillars before dispatch (no pillar may be omitted):
 
@@ -86,7 +100,7 @@ Every wave must include all four pillars before dispatch (no pillar may be omitt
 
 ---
 
-## 7. Author-vs-Auditor Separation of Duties
+## 8. Author-vs-Auditor Separation of Duties
 
 Never allow the author of a PR to act as its sole security, performance, or formal-proof auditor:
 
@@ -97,7 +111,7 @@ Never allow the author of a PR to act as its sole security, performance, or form
 
 ---
 
-## 8. Security-Invariant Preservation Gate for Performance Work
+## 9. Security-Invariant Preservation Gate for Performance Work
 
 Every performance PR must include an explicit **Security-Invariant Preservation Audit** verified on the exact PR `HEAD`. Missing or unverified items block merge:
 
@@ -109,9 +123,9 @@ Every performance PR must include an explicit **Security-Invariant Preservation 
 
 ---
 
-## 9. Universal Execution Loop
+## 10. Universal Execution Loop
 
-1. **Discover** live worktrees, open PRs, target SHAs, host RAM headroom, and Linear milestones (Section 1).
+1. **Discover** live worktrees, open PRs, target SHAs, host RAM headroom, and Linear milestones (Section 2).
 2. **Partition** all four Quad-Pillar tracks onto strictly disjoint file scopes respecting the 4-6 lane floor and `<= 2` heavy compile lane cap.
 3. **Verify** every PR on its exact `HEAD` via independent verifier, purple-team, and perf agents; run local traceability and clean-room scans before push.
 4. **Land & Close** once verified and CI is green, clean ephemeral worktrees/caches, and transition Linear tickets to `Done` only after the No-Orphaned-Follow-Ups closing gate passes.
