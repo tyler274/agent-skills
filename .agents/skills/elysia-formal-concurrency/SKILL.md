@@ -25,6 +25,27 @@ contract into a `#![no_std]`/`#![forbid(unsafe_code)]` library crate (e.g.
 `crates/net/net-sockopt`, `crates/core/*`) and call it directly from
 `crates/kernel/` so all five tools verify the actual production code.
 
+### Colocated Subsystem + Proofs Convention
+
+Prefer colocating each self-contained subsystem crate with its formal proofs and
+manifest alongside existing top-level `formal/` artifacts:
+
+```text
+crates/<domain>/<crate>/
+  src/
+    lib.rs
+    kani_proofs.rs
+    loom_tests.rs
+  formal/
+    verus/*.rs
+    lean/*.lean
+    proof-manifest.toml
+```
+
+Existing top-level `formal/{verus/*.rs,lean/*.lean,proof-manifest.d/*.toml}`
+remains supported during incremental migration; proof runners discover both
+layouts and preserve `unbound=0`.
+
 ## 2. Exact Local Verification Commands
 
 ### Loom (exhaustive weak-memory preemption exploration)
