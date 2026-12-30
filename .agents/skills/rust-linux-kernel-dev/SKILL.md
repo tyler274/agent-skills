@@ -26,6 +26,8 @@ Guidelines for bare-metal `#![no_std]` development across **Elysia**, **ElyLD**,
 
 ## 3. Verification Loop
 
+All Rust/Nix compilation, tests, formal verification runs (`Verus`, `Loom`, `Kani`, `Miri`, `Lean 4`), and L2 nested VMs MUST run **inside L1+** (`elysian@127.0.0.1:2222`, `SSH_AUTH_SOCK=/run/user/1000/elysian-dev-ssh-agent.sock`, workdirs under `/agents/elysian/host/{work,cache,tmp}` inside L1). The L0 host (`Cyrene`) is strictly reserved for lightweight git signing/pushing (`gh`, ED25519 key), Linear MCP, and read-only orchestration.
+
 ```sh
 cargo fmt --all -- --check
 cargo check -p <crate> --no-default-features --target x86_64-unknown-none
