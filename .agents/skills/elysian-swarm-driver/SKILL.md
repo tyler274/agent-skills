@@ -57,6 +57,13 @@ Also query active Linear milestones / project tickets, default branch SHAs, and 
 
 Heavy Rust/WASM/Nix fan-out can OOM workstations rapidly if left unguarded:
 
+### L1+ Compiling Mandate (Zero-Compile L0 Host)
+
+- **Compile inside L1+ only:** All Rust/Nix compilation, tests, formal verification runs (`Verus`, `Loom`, `Kani`, `Miri`, `Lean 4`), and L2 nested VMs MUST execute **inside L1+** (`elysian@127.0.0.1:2222`, `SSH_AUTH_SOCK=/run/user/1000/elysian-dev-ssh-agent.sock`, workdirs strictly under `/agents/elysian/host/{work,cache,tmp}` inside L1). The live `Elysia elysian-subhost-l1 7.4.0-elysia` guest provides 8 vCPUs, 33 GiB RAM, `/dev/kvm`, `elymalloc`, `elyld`, `uutils`, `nix-daemon`, and `sandbox = false`.
+- **L0 host is orchestration-only:** The L0 host (`Cyrene`) is strictly reserved for lightweight git signing/pushing (`gh`, ED25519 key), Linear MCP, and read-only orchestration. Do not run `cargo build`, `cargo test`, `nix build`, formal verifiers, or nested VMs on L0.
+
+### Host Resource & Cache Guards
+
 - **Parallel job cap:** Export `CARGO_BUILD_JOBS=2` and pass `-j 2` on heavy workspace builds or procedural-macro compiles.
 - **Compile lane cap:** Keep at most **2 concurrent heavy compile lanes** running simultaneously on a single host; schedule docs, design, review, and targeted unit-test lanes alongside them.
 - **Instant `/nix/store` lookups:** Never run `find /nix/store` (it stalls scanning millions of paths). Use instant bash `nullglob` globs over `/nix/store/*<pattern>*` or direct flake outputs (`nix eval --raw`) instead.
